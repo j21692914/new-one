@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aurum Trust Portal</title>
+    <style>
+        /* --- 全局变量与重置 --- */
+        :root {
+            --bg-color: #050505;
+            --card-bg: #111;
+            --text-primary: #e0e0e0;
+            --text-secondary: #888;
+            --accent-gold: #d4af37; /* 香槟金 */
+            --accent-green: #2ea043;
+            --border-color: #333;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- 顶部导航 --- */
+        .navbar {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(17, 17, 17, 0.95);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent-gold);
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo::before {
+            content: '✦';
+            margin-right: 8px;
+            font-size: 18px;
+        }
+
+        .user-status {
+            font-size: 11px;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        /* --- 滚动行情条 --- */
+        .ticker-wrap {
+            width: 100%;
+            overflow: hidden;
+            background-color: #000;
+            border-bottom: 1px solid #222;
+            height: 24px;
+            line-height: 24px;
+        }
+
+        .ticker {
+            display: inline-block;
+            white-space: nowrap;
+            animation: ticker 20s linear infinite;
+            font-size: 10px;
+            color: #666;
+            font-family: 'Courier New', monospace;
+        }
+
+        @keyframes ticker {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .ticker span { margin-right: 20px; }
+        .up { color: var(--accent-green); }
+
+        /* --- 主容器 --- */
+        .container {
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* --- 概览卡片 --- */
+        .hero-card {
+            background: linear-gradient(145deg, #1a1a1a, #0a0a0a);
+            border: 1px solid #333;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-label {
+            font-size: 12px;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .hero-balance {
+            font-size: 42px;
+            font-weight: 300;
+            color: #fff;
+            letter-spacing: -1px;
+            margin-bottom: 5px;
+        }
+
+        .hero-change {
+            font-size: 13px;
+            color: var(--accent-green);
+            display: flex;
+            align-items: center;
+        }
+
+        /* --- 仪表盘网格 --- */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        @media (min-width: 768px) {
+            .grid-layout { grid-template-columns: 1fr 1fr; }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #222;
+        }
+
+        .card-header {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #ccc;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* --- 环形图 (CSS实现) --- */
+        .chart-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+        }
+
+        .donut-chart {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #d4af37 0% 45%,   /* Equity */
+                #4a90e2 45% 70%,  /* Fixed Income */
+                #e24a4a 70% 85%,  /* Real Estate */
+                #8e44ad 85% 100%  /* Alt */
+            );
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .donut-chart::after {
+            content: '';
+            width: 90px;
+            height: 90px;
+            background: var(--card-bg);
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .legend {
+            font-size: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            color: #999;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        /* --- 表格样式 --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            text-align: left;
+            color: #666;
+            font-weight: 400;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #222;
+        }
+
+        td {
+            padding: 12px 0;
+            color: #ddd;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .text-right { text-align: right; }
+        .sub-text { font-size: 10px; color: #666; display: block; margin-top: 2px; }
+
+        /* --- 信托信息 --- */
+        .trust-info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+        .t-label { color: #666; }
+        .t-val { color: #fff; }
+
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="logo">AURUM PRIVATE TRUST</div>
+        <div class="user-status">ENCRYPTED // SECURE</div>
+    </div>
+
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <span>S&P 500 ▲ 4,783.25</span>
+            <span>NASDAQ ▲ 16,543.10</span>
+            <span>US 10Y BOND ▼ 3.85%</span>
+            <span>GOLD ▲ 2,150.80</span>
+            <span>BITCOIN ▲ 98,420.00</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="hero-card">
+            <div class="hero-label">Total Assets Under Management</div>
+            <div class="hero-balance">$ 42,890,736.00</div>
+            <div class="hero-change">
+                <span style="margin-right:5px">▲</span> +$315,204.00 (Today)
+            </div>
+            <div style="position:absolute; right:30px; top:30px; opacity:0.1; font-size:40px;">🏛️</div>
+        </div>
+
+        <div class="grid-layout">
+            
+            <div class="card">
+                <div class="card-header">
+                    <span>ALLOCATION</span>
+                    <span style="font-size:10px;color:var(--accent-gold)">BALANCED STRATEGY</span>
+                </div>
+                <div class="chart-container">
+                    <div class="donut-chart"></div>
+                    <div class="legend">
+                        <div class="legend-item"><div class="dot" style="background:#d4af37"></div>Public Equity (45%)</div>
+                        <div class="legend-item"><div class="dot" style="background:#4a90e2"></div>Fixed Income (25%)</div>
+                        <div class="legend-item"><div class="dot" style="background:#e24a4a"></div>Real Estate (15%)</div>
+                        <div class="legend-item"><div class="dot" style="background:#8e44ad"></div>Alternatives (15%)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">TRUST STRUCTURE</div>
+                <div class="trust-info-row">
+                    <span class="t-label">Entity Name</span>
+                    <span class="t-val">The 2026 Irrevocable Trust</span>
+                </div>
+                <div class="trust-info-row">
+                    <span class="t-label">Beneficiary</span>
+                    <span class="t-val">Undisclosed Principal</span>
+                </div>
+                <div class="trust-info-row">
+                    <span class="t-label">Custodian</span>
+                    <span class="t-val">Aurum Global Custody Ltd.</span>
+                </div>
+                <div class="trust-info-row">
+                    <span class="t-label">Tax Status</span>
+                    <span class="t-val" style="color:#2ea043">Compliant (Form 1041)</span>
+                </div>
+                <div style="margin-top:20px; border-top:1px solid #222; padding-top:10px; text-align:center;">
+                    <span style="font-size:10px; color:#d4af37; border:1px solid #d4af37; padding:4px 12px; border-radius:20px;">GENERATE REPORT</span>
+                </div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <div class="card-header">
+                    <span>TOP HOLDINGS</span>
+                    <span>USD</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Instrument</th>
+                            <th class="text-right">Allocation</th>
+                            <th class="text-right">Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                Vanguard Total World Stock
+                                <span class="sub-text">ETF • VT • NYSE</span>
+                            </td>
+                            <td class="text-right">22.5%</td>
+                            <td class="text-right">$9,650,415</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                US Treasury Notes (2028)
+                                <span class="sub-text">Govt Bond • Yield 4.2%</span>
+                            </td>
+                            <td class="text-right">18.0%</td>
+                            <td class="text-right">$7,720,332</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                BlackRock Global Real Estate
+                                <span class="sub-text">Mutual Fund • Class I</span>
+                            </td>
+                            <td class="text-right">15.0%</td>
+                            <td class="text-right">$6,433,610</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                Berkshire Hathaway Inc.
+                                <span class="sub-text">Equity • BRK.B</span>
+                            </td>
+                            <td class="text-right">10.0%</td>
+                            <td class="text-right">$4,289,073</td>
+                        </tr>
+                         <tr>
+                            <td>
+                                Private Equity / VC Fund II
+                                <span class="sub-text">Alt • 5yr Lock-up</span>
+                            </td>
+                            <td class="text-right">8.5%</td>
+                            <td class="text-right">$3,645,712</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+<script>
+    // 简单的数字跳动效果，增加真实感
+    const balanceEl = document.querySelector('.hero-balance');
+    const originalText = balanceEl.innerText;
+    
+    // 页面加载时偶尔微调小数点，模拟实时汇率变动
+    setTimeout(() => {
+        balanceEl.style.opacity = 0.8;
+        setTimeout(() => {
+            balanceEl.innerText = "$ 42,890,745.20";
+            balanceEl.style.opacity = 1;
+        }, 200);
+    }, 3000);
+</script>
+</body>
+</html>
